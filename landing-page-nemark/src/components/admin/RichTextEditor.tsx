@@ -96,12 +96,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, placeh
 
       quillInstance.current = quill;
 
-      // Set initial value
-      if (value) {
-         const delta = quill.clipboard.convert({ html: value });
-         quill.setContents(delta, 'silent');
-      }
-
       quill.on('text-change', () => {
         if (onChange) {
           isInternalChange.current = true;
@@ -117,12 +111,17 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, placeh
   useEffect(() => {
     if (quillInstance.current && value !== undefined && !isInternalChange.current) {
       const currentContent = quillInstance.current.root.innerHTML;
-      // Simple check to avoid cursor jumping or unnecessary updates
-      if (currentContent !== value && value !== '' && currentContent !== '<p><br></p>') {
-         const delta = quillInstance.current.clipboard.convert({ html: value });
-         quillInstance.current.setContents(delta, 'silent');
-      } else if (value === '' && currentContent !== '<p><br></p>') {
-         quillInstance.current.setText('');
+      const normalizedCurrent = currentContent === '<p><br></p>' ? '' : currentContent;
+      const normalizedValue = value || '';
+      
+      // Only update if the content actually differs
+      if (normalizedCurrent !== normalizedValue) {
+        if (normalizedValue === '') {
+          quillInstance.current.setText('');
+        } else {
+          const delta = quillInstance.current.clipboard.convert({ html: value });
+          quillInstance.current.setContents(delta, 'silent');
+        }
       }
     }
   }, [value]);

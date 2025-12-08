@@ -32,14 +32,27 @@ const BlogPostEditor = () => {
         setTags(tgs);
 
         if (isEditing && typeof id === 'string') {
+          setLoading(true);
           const post = await getBlogPostById(id);
+          
+          // Set form fields with all post data including content
           form.setFieldsValue({
-            ...post,
+            title: post.title,
+            slug: post.slug,
+            excerpt: post.excerpt,
+            content: post.content,
+            status: post.status,
+            isFeatured: post.isFeatured,
+            categoryId: post.categoryId,
+            tags: post.tags,
+            thumbnailUrl: post.thumbnailUrl,
             scheduledAt: post.scheduledAt ? dayjs(post.scheduledAt) : null,
           });
+          setLoading(false);
         }
       } catch (error) {
         message.error('Failed to load data');
+        setLoading(false);
       }
     };
 
@@ -92,12 +105,20 @@ const BlogPostEditor = () => {
       
       <h1 className="text-2xl font-bold mb-6">{isEditing ? 'Edit Post' : 'New Post'}</h1>
 
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onFinish}
-        initialValues={{ status: 'draft', isFeatured: false }}
-      >
+      {isEditing && loading ? (
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading post data...</p>
+          </div>
+        </div>
+      ) : (
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={onFinish}
+          initialValues={{ status: 'draft', isFeatured: false }}
+        >
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-4">
             <Form.Item
@@ -221,6 +242,7 @@ const BlogPostEditor = () => {
           </div>
         </div>
       </Form>
+      )}
     </>
   );
 };

@@ -10,7 +10,7 @@ import Footer from '@/components/Footer';
 import { getBlogPostBySlug, getBlogCategories, getBlogTags, getBlogPosts } from '@/services/blogApi';
 import type { BlogPost, BlogCategory, BlogTag } from '@/types/blog';
 import dayjs from 'dayjs';
-import ReactMarkdown from 'react-markdown';
+import 'quill/dist/quill.snow.css';
 
 interface BlogPostProps {
   post: BlogPost | null;
@@ -139,8 +139,11 @@ const BlogPostDetail = ({ post, category, tags, relatedPosts, recentPosts, allCa
                   <h1 className="text-4xl font-bold text-gray-900 mb-8">{post.title}</h1>
                 )}
 
-                {/* Render Markdown Content */}
-                <ReactMarkdown>{post.content}</ReactMarkdown>
+                {/* Render HTML Content */}
+                <div 
+                  className="blog-content"
+                  dangerouslySetInnerHTML={{ __html: post.content }} 
+                />
               </article>
 
               {/* Author box */}

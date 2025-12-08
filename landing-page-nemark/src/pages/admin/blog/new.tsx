@@ -4,7 +4,11 @@ import { UploadOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { useRouter } from 'next/router';
 import AdminLayout from '@/layouts/AdminLayout';
 import { getBlogPostById, createBlogPost, updateBlogPost, getBlogCategories, getBlogTags } from '@/services/blogApi';
+import { uploadImage } from '@/services/uploadApi';
+import dynamic from 'next/dynamic';
 import type { BlogPost, BlogCategory, BlogTag } from '@/types/blog';
+
+const RichTextEditor = dynamic(() => import('@/components/admin/RichTextEditor'), { ssr: false });
 import dayjs from 'dayjs';
 import type { ReactElement } from 'react';
 
@@ -67,6 +71,17 @@ const BlogPostEditor = () => {
     }
   };
 
+  const handleThumbnailUpload = async (file: File) => {
+    try {
+      const url = await uploadImage(file);
+      form.setFieldValue('thumbnailUrl', url);
+      message.success('Thumbnail uploaded successfully');
+    } catch (error) {
+      message.error('Thumbnail upload failed');
+    }
+    return false; // Prevent default upload behavior
+  };
+
   return (
     <>
       <div className="mb-4">
@@ -117,10 +132,10 @@ const BlogPostEditor = () => {
 
             <Form.Item
               name="content"
-              label="Content (Markdown/HTML)"
+              label="Content"
               rules={[{ required: true, message: 'Please enter content' }]}
             >
-              <Input.TextArea rows={15} />
+              <RichTextEditor placeholder="Write your post content here..." />
             </Form.Item>
           </div>
 
@@ -181,6 +196,26 @@ const BlogPostEditor = () => {
               <h3 className="font-bold mb-4">Media</h3>
               <Form.Item name="thumbnailUrl" label="Thumbnail URL">
                 <Input placeholder="https://..." />
+              </Form.Item>
+              <Upload 
+                beforeUpload={handleThumbnailUpload} 
+                showUploadList={false}
+                accept="image/*"
+              >
+                <Button icon={<UploadOutlined />}>Upload Thumbnail</Button>
+              </Upload>
+              <Form.Item
+                noStyle
+                shouldUpdate={(prev, current) => prev.thumbnailUrl !== current.thumbnailUrl}
+              >
+                {({ getFieldValue }) => {
+                  const url = getFieldValue('thumbnailUrl');
+                  return url ? (
+                    <div className="mt-2">
+                      <img src={url} alt="Thumbnail" className="w-full h-auto rounded" />
+                    </div>
+                  ) : null;
+                }}
               </Form.Item>
             </div>
           </div>

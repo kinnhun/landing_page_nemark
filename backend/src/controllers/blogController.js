@@ -57,6 +57,15 @@ class BlogController {
     }
   }
 
+  async uploadImage(req, res, next) {
+    try {
+      const result = await blogService.handleImageUpload(req.file);
+      success(res, result, 'Image uploaded successfully', 201);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   // --- Categories ---
   async getAllCategories(req, res, next) {
     try {

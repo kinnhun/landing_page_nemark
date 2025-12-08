@@ -1,8 +1,9 @@
 /**
- * Shared loading spinner component
+ * Shared loading spinner component with animations
  */
 
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Spin } from 'antd';
 
 interface LoadingSpinnerProps {
@@ -16,11 +17,22 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   tip,
   fullScreen = false,
 }) => {
-  const spinner = <Spin size={size} tip={tip} />;
+  const spinner = (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3 }}
+    >
+      <Spin size={size} tip={tip} />
+    </motion.div>
+  );
 
   if (fullScreen) {
     return (
-      <div
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
         style={{
           position: 'fixed',
           top: 0,
@@ -30,17 +42,20 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: 'rgba(255, 255, 255, 0.8)',
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          backdropFilter: 'blur(4px)',
           zIndex: 9999,
         }}
       >
         {spinner}
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -49,7 +64,7 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
       }}
     >
       {spinner}
-    </div>
+    </motion.div>
   );
 };
 

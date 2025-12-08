@@ -11,6 +11,7 @@ import { Toaster } from "sonner";
 import AdminLayout from "@/layouts/AdminLayout";
 import UserLayout from "@/layouts/UserLayout";
 import { queryClient } from "@/lib/queryClient";
+import { ScrollToTop } from "@/components/shared/ScrollToTop";
 
 const geistSans = Geist({ 
   variable: "--font-geist-sans", 
@@ -91,6 +92,8 @@ export default function App({ Component, pageProps }: AppProps) {
             <Layout>
               <Component {...pageProps} />
             </Layout>
+            
+            <ScrollToTop />
             
             {/* Loading animation keyframes */}
             <style jsx global>{`

@@ -30,7 +30,11 @@ export const Reveal = ({ children, width = 'fit-content', delay = 0.25, directio
       opacity: 1, 
       y: 0, 
       x: 0,
-      transition: { duration: 0.5, delay: delay } 
+      transition: { 
+        duration: 0.6, 
+        delay: delay,
+        ease: [0.25, 0.46, 0.45, 0.94] // Smooth easing
+      } 
     },
   };
 
@@ -83,12 +87,31 @@ export const StaggerContainer = ({ children, className = '', delay = 0.1 }: { ch
   
   export const StaggerItem = ({ children, className = '' }: { children: React.ReactNode, className?: string }) => {
     const itemVariants = {
-      hidden: { opacity: 0, y: 20 },
-      visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+      hidden: { 
+        opacity: 0, 
+        y: 30,
+        scale: 0.95,
+      },
+      visible: { 
+        opacity: 1, 
+        y: 0,
+        scale: 1,
+        transition: { 
+          duration: 0.5,
+          ease: [0.25, 0.46, 0.45, 0.94]
+        } 
+      },
     };
-  
+
     return (
-      <motion.div variants={itemVariants} className={className}>
+      <motion.div 
+        variants={itemVariants} 
+        className={className}
+        whileHover={{ 
+          scale: 1.02,
+          transition: { duration: 0.2 }
+        }}
+      >
         {children}
       </motion.div>
     );

@@ -1,8 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Quill from 'quill';
 import 'quill/dist/quill.snow.css';
 import { uploadImage } from '@/services/uploadApi';
-import { message } from 'antd';
+import { message, Modal, Input, Radio, Form } from 'antd';
+import ImageFigure from '@/utils/quill-image-figure';
+
+// Register the custom blot
+Quill.register(ImageFigure);
 
 interface RichTextEditorProps {
   value?: string;
@@ -15,31 +19,57 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, placeh
   const quillInstance = useRef<Quill | null>(null);
   const isInternalChange = useRef(false);
 
-  // Define imageHandler inside the component scope so it can be used in useEffect
+  // Modal State
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [currentFile, setCurrentFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [form] = Form.useForm();
+
   const imageHandler = () => {
     const input = document.createElement('input');
     input.setAttribute('type', 'file');
     input.setAttribute('accept', 'image/*');
     input.click();
 
-    input.onchange = async () => {
+    input.onchange = () => {
       const file = input.files ? input.files[0] : null;
       if (file) {
-        try {
-          const url = await uploadImage(file);
-          const quill = quillInstance.current;
-          if (quill) {
-            const range = quill.getSelection(true);
-            if (range) {
-                quill.insertEmbed(range.index, 'image', url);
-            }
-          }
-        } catch (error) {
-          message.error('Image upload failed');
-          console.error(error);
-        }
+        setCurrentFile(file);
+        setPreviewUrl(URL.createObjectURL(file));
+        form.resetFields();
+        setIsModalVisible(true);
       }
     };
+  };
+
+  const handleInsertImage = async () => {
+    try {
+      const values = await form.validateFields();
+      if (!currentFile) return;
+
+      const url = await uploadImage(currentFile);
+      const quill = quillInstance.current;
+      
+      if (quill) {
+        const range = quill.getSelection(true);
+        if (range) {
+            quill.insertEmbed(range.index, 'imageFigure', {
+                url: url,
+                caption: values.caption,
+                align: values.align
+            });
+            // Move cursor after the image
+            quill.setSelection(range.index + 1, 0);
+        }
+      }
+      
+      setIsModalVisible(false);
+      setCurrentFile(null);
+      setPreviewUrl('');
+    } catch (error) {
+      message.error('Image upload failed or form invalid');
+      console.error(error);
+    }
   };
 
   useEffect(() => {
@@ -100,6 +130,30 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({ value, onChange, placeh
   return (
     <div className="bg-white rich-text-editor-container">
       <div ref={editorRef} style={{ height: '400px', marginBottom: '50px' }} />
+      
+      <Modal
+        title="Insert Image"
+        open={isModalVisible}
+        onOk={handleInsertImage}
+        onCancel={() => setIsModalVisible(false)}
+        okText="Insert"
+      >
+        <div className="mb-4 flex justify-center">
+            {previewUrl && <img src={previewUrl} alt="Preview" style={{ maxHeight: '200px' }} />}
+        </div>
+        <Form form={form} layout="vertical" initialValues={{ align: 'center' }}>
+            <Form.Item name="caption" label="Caption">
+                <Input placeholder="Enter image caption" />
+            </Form.Item>
+            <Form.Item name="align" label="Alignment">
+                <Radio.Group>
+                    <Radio.Button value="left">Left</Radio.Button>
+                    <Radio.Button value="center">Center</Radio.Button>
+                    <Radio.Button value="right">Right</Radio.Button>
+                </Radio.Group>
+            </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 };

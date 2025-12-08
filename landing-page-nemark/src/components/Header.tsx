@@ -72,7 +72,7 @@ const Header: React.FC = () => {
 
         {/* MAIN HEADER */}
         <div className="relative z-10 h-[4.1875rem]">
-          <div className="container mx-auto px-4 max-w-[73.125rem] h-full">
+          <div className="container mx-auto px-4 h-full">
             <div className="flex items-center h-full relative">
               {/* White wedge background - Desktop only */}
               <div

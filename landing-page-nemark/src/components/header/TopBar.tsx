@@ -14,12 +14,12 @@ const TopBar: React.FC = () => {
       <div
         className="absolute left-0 top-0 bg-white h-[6.9375rem] z-0"
         style={{
-          width: 'calc(50% - 31.25rem)',
+          width: 'calc(38% - 31.25rem)',
           maxWidth: '100%',
         }}
       />
       
-      <div className="container mx-auto max-w-[73.125rem]">
+      <div className="container mx-auto px-4">
         <div className="flex items-center justify-between relative">
           {/* Left: Social Icons */}
           <div className="flex items-center">

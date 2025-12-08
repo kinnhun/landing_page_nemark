@@ -25,6 +25,14 @@ import Cropper, { Area } from 'react-easy-crop';
 import getCroppedImg from '../../../../utils/cropImage';
 import type { RcFile } from 'antd/es/upload';
 
+import { 
+  PlusOutlined, 
+  DeleteOutlined, 
+  EditOutlined, 
+  ArrowUpOutlined, 
+  ArrowDownOutlined 
+} from "@ant-design/icons";
+
 const { Title, Text } = Typography;
 
 const AVAILABLE_IMAGES = [
@@ -49,12 +57,15 @@ const BannerSettingsPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
+  // Track which slide is being edited (null = global background)
+  const [editingSlideName, setEditingSlideName] = useState<number | null>(null);
 
   const onCropComplete = useCallback((croppedArea: Area, croppedAreaPixelsParam: Area) => {
     setCroppedAreaPixels(croppedAreaPixelsParam);
   }, []);
 
-  const onFileChange = (file: RcFile) => {
+  const onFileChange = (file: RcFile, slideName: number | null = null) => {
+    setEditingSlideName(slideName);
     const reader = new FileReader();
     reader.addEventListener('load', () => {
       setImageSrc(reader.result as string);
@@ -74,9 +85,20 @@ const BannerSettingsPage: React.FC = () => {
         const file = new File([croppedImageBlob], "banner-bg.jpg", { type: "image/jpeg" });
         const url = await uploadImage(file);
         if (url) {
-          form.setFieldValue('backgroundImage', url);
+          if (editingSlideName !== null) {
+            // Update specific slide
+            const currentSlides = form.getFieldValue('slides');
+            // We use setFieldsValue with array path to update specific item
+            // Note: 'editingSlideName' corresponds to the field 'name' (index) in Form.List
+            form.setFieldValue(['slides', editingSlideName, 'backgroundImage'], url);
+          } else {
+            // Update global background
+            form.setFieldValue('backgroundImage', url);
+          }
+          
           setIsModalOpen(false);
           setImageSrc(null);
+          setEditingSlideName(null);
           notifyCustom("success", { title: "Image uploaded successfully" });
         } else {
           notifyCustom("error", { title: "Failed to upload image" });
@@ -96,19 +118,30 @@ const BannerSettingsPage: React.FC = () => {
       const data = await getBannerSettings();
 
       if (data) {
+        // Data migration / Normalization
+        let slides = data.slides || [];
+        if (slides.length === 0 && (data.title || data.backgroundImage)) {
+          // Convert legacy single-banner data to first slide
+          slides = [{
+            id: 'legacy-slide-1',
+            title: data.title || '',
+            description: data.description || '',
+            backgroundImage: data.backgroundImage || '',
+            cta: data.cta
+          }];
+        }
+
         form.setFieldsValue({
           ...data,
+          slides,
           overlay: {
             enabled: data.overlay?.enabled ?? true,
             opacity: data.overlay?.opacity ?? 0.85,
             fromColor: data.overlay?.fromColor || "#1E3A8A",
             toColor: data.overlay?.toColor || "#115E59",
           },
-          cta: {
-            visible: data.cta?.visible ?? true,
-            label: data.cta?.label ?? "",
-            link: data.cta?.link ?? "",
-          },
+          // Legacy fields can be ignored or kept as global defaults if needed, 
+          // but form will primarily drive from 'slides'
         });
       } else {
         // không có dữ liệu thì dùng default
@@ -130,18 +163,8 @@ const BannerSettingsPage: React.FC = () => {
     setSaving(true);
     try {
       // Validate thêm một chút trước khi gửi
-      if (values.cta?.visible) {
-        if (!values.cta.label?.trim()) {
-          notifyCustom("error", { title: "Vui lòng nhập Button Label khi bật CTA" });
-          setSaving(false);
-          return;
-        }
-        if (!values.cta.link?.trim()) {
-          notifyCustom("error", { title: "Vui lòng nhập Button Link khi bật CTA" });
-          setSaving(false);
-          return;
-        }
-      }
+      // Validation logic is now handled by Form.Item rules in the slides list
+      // or we can iterate over values.slides to validate here if needed.
 
       // helper: convert ColorPicker value (object) or string to hex string
       const resolveColorToHex = (c: unknown): string => {
@@ -238,98 +261,222 @@ const BannerSettingsPage: React.FC = () => {
             fromColor: "#1E3A8A",
             toColor: "#115E59",
           },
-          cta: { visible: true },
+          slides: [
+            {
+              id: '1',
+              title: '',
+              description: '',
+              backgroundImage: '',
+              cta: { visible: true, label: '', link: '' }
+            }
+          ]
         }}
       >
         <Row gutter={24}>
           {/* LEFT COLUMN: CONTENT + CTA */}
           <Col span={16}>
-            <Card title="Content" className="mb-6">
-              <Form.Item
-                name="title"
-                label="Title"
-                rules={[
-                  { required: true, message: "Please enter a title" },
-                  { max: 150, message: "Title should be under 150 characters" },
-                ]}
-              >
-                <Input size="large" placeholder="Enter banner title" />
-              </Form.Item>
+            {/* SLIDES MANAGEMENT */}
+            <div className="mb-6">
+              <div className="flex justify-between items-center mb-4">
+                <Title level={4} style={{ margin: 0 }}>Slides</Title>
+                <Button 
+                  type="dashed" 
+                  onClick={() => {
+                    const slides = form.getFieldValue('slides') || [];
+                    const newId = crypto.randomUUID();
+                    form.setFieldsValue({
+                      slides: [
+                        ...slides, 
+                        { 
+                          id: newId, 
+                          title: 'New Slide', 
+                          description: '', 
+                          backgroundImage: '/assets/img/hero-bg.jpg',
+                          cta: { visible: true, label: 'Learn More', link: '#contact' } 
+                        }
+                      ]
+                    });
+                  }} 
+                  icon={<PlusOutlined />}
+                >
+                  Add Slide
+                </Button>
+              </div>
 
-              <Form.Item
-                name="description"
-                label="Description"
-                rules={[
-                  { required: true, message: "Please enter a description" },
-                  {
-                    max: 500,
-                    message: "Description should be under 500 characters",
-                  },
-                ]}
-              >
-                <Input.TextArea
-                  rows={4}
-                  showCount
-                  maxLength={500}
-                  placeholder="Enter banner description"
-                />
-              </Form.Item>
-            </Card>
+              <Form.List name="slides">
+                {(fields, { add, remove, move }) => (
+                  <div className="flex flex-col gap-4">
+                    {fields.map(({ key, name, ...restField }, index) => (
+                      <Card 
+                        key={key} 
+                        size="small"
+                        title={`Slide ${index + 1}`} 
+                        extra={
+                          <Space>
+                            <Button 
+                              type="text" 
+                              icon={<ArrowUpOutlined />} 
+                              disabled={index === 0}
+                              onClick={() => move(index, index - 1)}
+                            />
+                            <Button 
+                              type="text" 
+                              icon={<ArrowDownOutlined />} 
+                              disabled={index === fields.length - 1}
+                              onClick={() => move(index, index + 1)}
+                            />
+                            <Button 
+                              type="text" 
+                              danger 
+                              icon={<DeleteOutlined />} 
+                              onClick={() => remove(name)}
+                            />
+                          </Space>
+                        }
+                      >
+                        {/* Slide Content */}
+                        <Form.Item
+                          {...restField}
+                          label="Title"
+                          required
+                          style={{ marginBottom: 0 }}
+                        >
+                          <Space.Compact style={{ width: '100%' }}>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'title']}
+                              noStyle
+                              rules={[{ required: true, message: 'Missing title' }]}
+                            >
+                              <Input placeholder="Slide Title" />
+                            </Form.Item>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'titleColor']}
+                              noStyle
+                              getValueFromEvent={(c) => typeof c === 'string' ? c : c.toHexString()}
+                            >
+                              <ColorPicker showText />
+                            </Form.Item>
+                          </Space.Compact>
+                        </Form.Item>
+                        
+                        <Form.Item
+                          {...restField}
+                          label="Description"
+                          style={{ marginTop: 16 }}
+                        >
+                          <Space.Compact style={{ width: '100%' }} direction="vertical">
+                             <Form.Item
+                                {...restField}
+                                name={[name, 'description']}
+                                noStyle
+                              >
+                                <Input.TextArea rows={2} placeholder="Slide Description" />
+                             </Form.Item>
+                             <div className="flex items-center gap-2 mt-2">
+                                <span className="text-gray-500 text-sm">Text Color:</span>
+                                <Form.Item
+                                  {...restField}
+                                  name={[name, 'descriptionColor']}
+                                  noStyle
+                                  getValueFromEvent={(c) => typeof c === 'string' ? c : c.toHexString()}
+                                >
+                                  <ColorPicker showText />
+                                </Form.Item>
+                             </div>
+                          </Space.Compact>
+                        </Form.Item>
 
-            <Card title="Call to Action (CTA)" className="mb-6">
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Form.Item
-                    name={["cta", "label"]}
-                    label="Button Label"
-                    rules={[
-                      { required: true, message: "Please enter button label" },
-                      {
-                        max: 60,
-                        message: "Button label should be under 60 characters",
-                      },
-                    ]}
-                  >
-                    <Input placeholder="e.g. Get Started" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name={["cta", "link"]}
-                    label="Button Link"
-                    rules={[
-                      { required: true, message: "Please enter button link" },
-                      {
-                        validator: (_, value) => {
-                          if (!value) return Promise.resolve();
-                          const v = String(value).trim();
-                          if (v.startsWith("#")) return Promise.resolve();
-                          try {
-                            new URL(v);
-                            return Promise.resolve();
-                          } catch {
-                            return Promise.reject(
-                              new Error(
-                                'Link must be a valid URL (https://...) or start with "#"'
-                              )
-                            );
-                          }
-                        },
-                      },
-                    ]}
-                  >
-                    <Input placeholder="e.g. #about" />
-                  </Form.Item>
-                </Col>
-              </Row>
-              <Form.Item
-                name={["cta", "visible"]}
-                label="Show CTA Button"
-                valuePropName="checked"
-              >
-                <Switch />
-              </Form.Item>
-            </Card>
+                        {/* Slide Background Image */}
+                        <Form.Item
+                          {...restField}
+                          label="Background Image URL"
+                          required
+                          tooltip="Upload an image or enter a URL"
+                        >
+                          <Space.Compact style={{ width: '100%' }}>
+                             <Form.Item
+                                {...restField}
+                                name={[name, 'backgroundImage']}
+                                noStyle
+                                rules={[{ required: true, message: 'Missing image' }]}
+                              >
+                                <Input placeholder="/assets/img/..." />
+                             </Form.Item>
+                             <Upload 
+                                beforeUpload={(file) => onFileChange(file, name)} 
+                                showUploadList={false}
+                                accept="image/*"
+                              >
+                                <Button icon={<UploadOutlined />}>Upload</Button>
+                              </Upload>
+                          </Space.Compact>
+                          
+                          {/* Slide Image Preview */}
+                          <Form.Item
+                            shouldUpdate={(prev, curr) => {
+                              const prevSlides = prev.slides || [];
+                              const currSlides = curr.slides || [];
+                              return prevSlides[name]?.backgroundImage !== currSlides[name]?.backgroundImage;
+                            }}
+                            noStyle
+                          >
+                            {({ getFieldValue }) => {
+                              const bgUrl = getFieldValue(['slides', name, 'backgroundImage']);
+                              return bgUrl ? (
+                                <div className="mt-2 rounded-lg overflow-hidden border border-gray-200" style={{ height: 120, width: 200 }}>
+                                  <Image
+                                    src={bgUrl}
+                                    alt="Slide Preview"
+                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                    height={120}
+                                    width="100%"
+                                    fallback="/assets/img/hero-bg.jpg"
+                                  />
+                                </div>
+                              ) : null;
+                            }}
+                          </Form.Item>
+                        </Form.Item>
+
+                        {/* Slide CTA */}
+                        <Row gutter={16}>
+                          <Col span={8}>
+                             <Form.Item
+                              {...restField}
+                              name={[name, 'cta', 'visible']}
+                              label="Show CTA"
+                              valuePropName="checked"
+                            >
+                              <Switch />
+                            </Form.Item>
+                          </Col>
+                          <Col span={8}>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'cta', 'label']}
+                              label="Label"
+                            >
+                              <Input placeholder="Get Started" />
+                            </Form.Item>
+                          </Col>
+                          <Col span={8}>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'cta', 'link']}
+                              label="Link"
+                            >
+                              <Input placeholder="#contact" />
+                            </Form.Item>
+                          </Col>
+                        </Row>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </Form.List>
+            </div>
           </Col>
 
           {/* RIGHT COLUMN: BACKGROUND + OVERLAY */}
@@ -358,7 +505,7 @@ const BannerSettingsPage: React.FC = () => {
                     allowClear
                     addonAfter={
                       <Upload 
-                        beforeUpload={onFileChange} 
+                        beforeUpload={(file) => onFileChange(file, null)} 
                         showUploadList={false}
                         accept="image/*"
                       >

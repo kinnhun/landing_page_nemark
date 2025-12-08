@@ -99,6 +99,81 @@ body {
   max-width: 50%;
 }
 
+/* Blog Content Styles - Prevent Layout Breaking */
+.blog-content {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.blog-content * {
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.blog-content img {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block;
+  margin: 1rem auto;
+}
+
+.blog-content figure {
+  max-width: 100% !important;
+  margin: 1.5rem 0;
+  overflow: hidden;
+}
+
+.blog-content pre {
+  overflow-x: auto;
+  max-width: 100%;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.blog-content code {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.blog-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* Tailwind Prose Override for better text handling */
+.prose {
+  max-width: 100% !important;
+}
+
+.prose p,
+.prose li,
+.prose td,
+.prose th,
+.prose blockquote {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.prose img,
+.prose video,
+.prose figure {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.prose pre {
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
 @keyframes glow-move {
   0% {
     background-position: 0% 50%;

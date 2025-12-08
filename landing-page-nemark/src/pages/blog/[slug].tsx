@@ -133,8 +133,8 @@ const BlogPostDetail = ({ post, category, tags, relatedPosts, recentPosts, allCa
 
           {/* Two-column layout: content + sidebar */}
           <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="md:col-span-2">
-              <article className="prose prose-lg max-w-none prose-headings:text-gray-900 prose-a:text-blue-600 hover:prose-a:text-blue-500 prose-code:bg-gray-100 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-pre:bg-gray-900 prose-pre:text-gray-100">
+            <div className="md:col-span-2 min-w-0 overflow-hidden">
+              <article className="prose prose-lg max-w-none prose-headings:text-gray-900 prose-a:text-blue-600 hover:prose-a:text-blue-500 prose-code:bg-gray-100 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-pre:bg-gray-900 prose-pre:text-gray-100 break-words">
                 {!post.thumbnailUrl && (
                   <h1 className="text-4xl font-bold text-gray-900 mb-8">{post.title}</h1>
                 )}
@@ -249,7 +249,7 @@ const BlogPostDetail = ({ post, category, tags, relatedPosts, recentPosts, allCa
             </div>
 
             {/* Sidebar */}
-            <aside className="md:col-span-1">
+            <aside className="md:col-span-1 min-w-0">
               {/* Search */}
               <div className="mb-6">
                 <input type="search" placeholder="Tìm kiếm..." className="w-full px-3 py-2 border rounded" />

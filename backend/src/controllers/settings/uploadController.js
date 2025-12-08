@@ -1,9 +1,11 @@
 const response = require('../../utils/response');
+const FileStorage = require('../../utils/fileStorage');
 
 class UploadController {
   constructor() {
     // Bind methods to preserve 'this' context when used as callbacks
     this.uploadImage = this.uploadImage.bind(this);
+    this.deleteImage = this.deleteImage.bind(this);
   }
 
   /**
@@ -30,7 +32,31 @@ class UploadController {
       next(err);
     }
   }
+
+  /**
+   * @route   DELETE /api/settings/upload
+   * @desc    Delete an uploaded image
+   * @access  Public (should be protected)
+   */
+  async deleteImage(req, res, next) {
+    try {
+      const { url } = req.body;
+      
+      if (!url) {
+        return next(new Error('Image URL is required'));
+      }
+      
+      const deleted = await FileStorage.deleteUploadedImage(url);
+      
+      if (deleted) {
+        return response.success(res, { deleted: true }, 'Image deleted successfully');
+      } else {
+        return response.success(res, { deleted: false }, 'Image not found or already deleted');
+      }
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = new UploadController();
-

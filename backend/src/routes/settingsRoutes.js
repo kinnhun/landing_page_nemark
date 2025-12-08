@@ -67,6 +67,7 @@ router.post('/contact/reset', contactController.resetContactSettings);
 
 // Upload route
 router.post('/upload', upload.single('image'), uploadController.uploadImage);
+router.delete('/upload', uploadController.deleteImage);
 
 // Add more settings routes here as needed
 // Example:

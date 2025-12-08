@@ -1,5 +1,6 @@
 const blogModel = require('../models/blogModel');
 const { NotFoundError, ValidationError } = require('../utils/errors');
+const FileStorage = require('../utils/fileStorage');
 
 class BlogService {
   // --- Posts ---
@@ -70,7 +71,7 @@ class BlogService {
 
   async updatePost(id, data) {
     // Check if post exists
-    await this.getPostById(id);
+    const oldPost = await this.getPostById(id);
 
     // Check slug uniqueness if slug is being updated
     if (data.slug) {
@@ -80,10 +81,58 @@ class BlogService {
       }
     }
 
+    // Handle image cleanup if content or thumbnail changed
+    try {
+      // Delete old thumbnail if it's being replaced
+      if (data.thumbnailUrl && oldPost.thumbnailUrl && data.thumbnailUrl !== oldPost.thumbnailUrl) {
+        await FileStorage.deleteUploadedImage(oldPost.thumbnailUrl);
+      }
+
+      // Handle content images
+      if (data.content && oldPost.content && data.content !== oldPost.content) {
+        // Extract images from old and new content
+        const oldImages = FileStorage.extractImagesFromContent(oldPost.content);
+        const newImages = FileStorage.extractImagesFromContent(data.content);
+        
+        // Find images that were removed (in old but not in new)
+        const removedImages = oldImages.filter(img => !newImages.includes(img));
+        
+        // Delete removed images
+        for (const imageUrl of removedImages) {
+          await FileStorage.deleteUploadedImage(imageUrl);
+        }
+      }
+    } catch (err) {
+      console.error('Error cleaning up old images:', err);
+      // Don't fail the update if image cleanup fails
+    }
+
     return await blogModel.updatePost(id, data);
   }
 
   async deletePost(id) {
+    // Get the post first to access its images
+    const post = await this.getPostById(id);
+    
+    // Delete associated images
+    try {
+      // Delete thumbnail
+      if (post.thumbnailUrl) {
+        await FileStorage.deleteUploadedImage(post.thumbnailUrl);
+      }
+      
+      // Delete images from content
+      if (post.content) {
+        const contentImages = FileStorage.extractImagesFromContent(post.content);
+        for (const imageUrl of contentImages) {
+          await FileStorage.deleteUploadedImage(imageUrl);
+        }
+      }
+    } catch (err) {
+      console.error('Error deleting post images:', err);
+      // Continue with post deletion even if image cleanup fails
+    }
+    
     const success = await blogModel.deletePost(id);
     if (!success) throw new NotFoundError('Post not found');
     return { message: 'Post deleted successfully' };

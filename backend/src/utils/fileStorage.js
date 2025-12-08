@@ -99,6 +99,77 @@ class FileStorage {
       throw err;
     }
   }
+
+  /**
+   * Delete uploaded image file from public/uploads directory
+   * @param {string} imageUrl - URL or filename of the image
+   * @returns {Promise<boolean>} - true if deleted, false if not found
+   */
+  static async deleteUploadedImage(imageUrl) {
+    try {
+      if (!imageUrl) return false;
+      
+      // Extract filename from URL
+      // Handle both /uploads/filename.jpg and full URLs
+      let filename = imageUrl;
+      if (imageUrl.includes('/uploads/')) {
+        filename = imageUrl.split('/uploads/').pop();
+      }
+      
+      // Construct the full path to the file
+      const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+      const filePath = path.join(uploadsDir, filename);
+      
+      // Check if file exists before deleting
+      try {
+        await fs.access(filePath);
+        await fs.unlink(filePath);
+        console.log(`Deleted image: ${filename}`);
+        return true;
+      } catch (err) {
+        if (err.code === 'ENOENT') {
+          console.log(`Image not found: ${filename}`);
+          return false;
+        }
+        throw err;
+      }
+    } catch (err) {
+      console.error('Error deleting image:', err);
+      return false;
+    }
+  }
+
+  /**
+   * Extract all image URLs from HTML content
+   * @param {string} htmlContent - HTML content to extract images from
+   * @returns {Array<string>} - Array of image URLs
+   */
+  static extractImagesFromContent(htmlContent) {
+    if (!htmlContent) return [];
+    
+    const imageUrls = [];
+    // Match img src attributes and figure data-url attributes
+    const imgRegex = /<img[^>]+src="([^">]+)"/g;
+    const figureRegex = /data-url="([^">]+)"/g;
+    
+    let match;
+    while ((match = imgRegex.exec(htmlContent)) !== null) {
+      const url = match[1];
+      // Only include our uploaded images (contains /uploads/)
+      if (url.includes('/uploads/')) {
+        imageUrls.push(url);
+      }
+    }
+    
+    while ((match = figureRegex.exec(htmlContent)) !== null) {
+      const url = match[1];
+      if (url.includes('/uploads/')) {
+        imageUrls.push(url);
+      }
+    }
+    
+    return [...new Set(imageUrls)]; // Remove duplicates
+  }
 }
 
 module.exports = FileStorage;

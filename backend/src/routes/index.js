@@ -1,9 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const settingsRoutes = require('./settingsRoutes');
+const blogRoutes = require('./blogRoutes');
 
 // API routes
 router.use('/settings', settingsRoutes);
+router.use('/blog', blogRoutes);
 
 // Add more API routes here
 // Example:

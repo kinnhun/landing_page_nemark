@@ -8,6 +8,7 @@ import {
   SettingOutlined,
   AppstoreOutlined,
   FileTextOutlined,
+  TagOutlined,
   LogoutOutlined,
 } from '@ant-design/icons';
 
@@ -25,6 +26,11 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ collapsed }) => {
       key: '/admin',
       icon: <DashboardOutlined />,
       label: 'Dashboard',
+    },
+    {
+      key: '/blog',
+      icon: <FileTextOutlined />,
+      label: 'Trang Blog',
     },
     {
       key: '/admin/settings-landing-page',
@@ -92,6 +98,28 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ collapsed }) => {
       key: '/admin/settings',
       icon: <SettingOutlined />,
       label: 'Cài Đặt',
+    },
+    {
+      key: '/admin/blog',
+      icon: <FileTextOutlined />,
+      label: 'Blog (Admin)',
+      children: [
+        {
+          key: '/admin/blog',
+          icon: <FileTextOutlined />,
+          label: 'Posts',
+        },
+        {
+          key: '/admin/blog/categories',
+          icon: <AppstoreOutlined />,
+          label: 'Categories',
+        },
+        {
+          key: '/admin/blog/tags',
+          icon: <TagOutlined />,
+          label: 'Tags',
+        },
+      ],
     },
   ];
 

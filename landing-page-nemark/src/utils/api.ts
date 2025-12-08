@@ -160,3 +160,18 @@ export const apiUpload = async (endpoint: string, file: File, fieldName = 'image
   return fileUrl;
 };
 
+/**
+ * Convenience API client object so other modules can import `api` and
+ * call `api.get/post/put/delete` without building full URLs every time.
+ */
+export const API_URL = API_BASE_URL ? `${API_BASE_URL}/api` : '/api';
+
+export const api = {
+  get: <T>(endpoint: string, options?: FetchOptions) => apiGet<T>(endpoint, options),
+  post: <T>(endpoint: string, data?: any, options?: FetchOptions) => apiPost<T>(endpoint, data, options),
+  put: <T>(endpoint: string, data?: any, options?: FetchOptions) => apiPut<T>(endpoint, data, options),
+  delete: <T>(endpoint: string, options?: FetchOptions) => apiDelete<T>(endpoint, options),
+  upload: (endpoint: string, file: File, fieldName = 'image') => apiUpload(endpoint, file, fieldName),
+  fetch: <T>(endpoint: string, options?: FetchOptions) => apiFetch<T>(endpoint, options),
+};
+

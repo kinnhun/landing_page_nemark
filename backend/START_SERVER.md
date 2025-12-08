@@ -56,3 +56,4 @@ Backend đã được cấu hình CORS để cho phép frontend (port 3000) kế
 - Frontend chạy trên: `http://localhost:3000`
 - Backend chạy trên: `http://localhost:5000`
 
+

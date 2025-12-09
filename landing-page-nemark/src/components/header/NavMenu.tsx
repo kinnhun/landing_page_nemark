@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { Dropdown, Space } from 'antd';
 import { DownOutlined } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
@@ -20,9 +21,19 @@ const NavMenu: React.FC<NavMenuProps> = ({
   setHovered,
   settings,
 }) => {
+  const router = useRouter();
   const defaultTextColor = settings?.text?.defaultColor ?? '#ffffff';
   const hoverColor = settings?.text?.hoverColor ?? '#faab47';
   const activeColor = settings?.text?.activeColor ?? '#faab47';
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, link: string) => {
+    // If link starts with # and we're on blog page, navigate to home first
+    if (link.startsWith('#') && router.pathname.startsWith('/blog')) {
+      e.preventDefault();
+      router.push(`/${link}`);
+    }
+    // Otherwise let the default behavior handle it
+  };
 
   const dropdownItemsFor = (children: MenuItem[] | undefined): MenuProps['items'] => {
     if (!children || !children.length) return [];
@@ -78,6 +89,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
                   style={{ color, lineHeight: '4.1875rem' }}
                   onMouseEnter={() => setHovered(link.id)}
                   onMouseLeave={() => setHovered(null)}
+                  onClick={(e) => handleNavClick(e, link.link || '#')}
                 >
                   {link.label}
                 </a>
@@ -98,6 +110,7 @@ const NavMenu: React.FC<NavMenuProps> = ({
               color: activeSection === 'contact' ? activeColor : defaultTextColor,
               lineHeight: '4.1875rem',
             }}
+            onClick={(e) => handleNavClick(e, settings?.cta?.link ?? '#contact')}
           >
             {settings?.cta?.label ?? 'Liên Hệ'}
           </a>

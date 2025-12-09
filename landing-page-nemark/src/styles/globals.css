@@ -56,49 +56,6 @@ body {
   transform: scale(1);
 }
 
-/* Image Figure Styles for Blog Content */
-.image-figure {
-  display: block;
-  margin: 1rem 0;
-  max-width: 100%;
-}
-
-.image-figure img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 0.5rem;
-  display: block;
-}
-
-.image-figure figcaption {
-  text-align: center;
-  font-size: 0.875rem;
-  color: #6b7280; /* gray-500 */
-  margin-top: 0.5rem;
-  font-style: italic;
-}
-
-/* Alignment */
-.image-figure.align-center {
-  margin-left: auto;
-  margin-right: auto;
-  text-align: center;
-}
-
-.image-figure.align-left {
-  float: left;
-  margin-right: 1.5rem;
-  margin-bottom: 1rem;
-  max-width: 50%;
-}
-
-.image-figure.align-right {
-  float: right;
-  margin-left: 1.5rem;
-  margin-bottom: 1rem;
-  max-width: 50%;
-}
-
 /* Blog Content Styles - Prevent Layout Breaking */
 .blog-content {
   word-wrap: break-word;
@@ -114,17 +71,116 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Generic Image Styles */
 .blog-content img {
-  max-width: 100% !important;
-  height: auto !important;
+  max-width: 100%;
+  height: auto;
   display: block;
   margin: 1rem auto;
 }
 
+/* Generic Figure Styles */
 .blog-content figure {
-  max-width: 100% !important;
+  max-width: 100%;
   margin: 1.5rem 0;
-  overflow: hidden;
+  overflow: hidden; /* Keeps content contained */
+}
+
+/* Custom Image Figure Styles (from RichTextEditor) */
+.blog-content .image-figure {
+  display: block;
+  margin: 1rem 0;
+  max-width: 100%;
+  clear: both;
+}
+
+.blog-content .image-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  display: block;
+}
+
+.blog-content .image-figure figcaption {
+  text-align: center;
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+/* Alignment for Image Figure */
+.blog-content .image-figure.align-center {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  clear: both;
+}
+
+.blog-content .image-figure.align-left {
+  float: left;
+  margin-right: 1.5rem;
+  margin-bottom: 1rem;
+  max-width: 50% !important;
+  clear: left;
+}
+
+.blog-content .image-figure.align-right {
+  float: right;
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+  max-width: 50% !important;
+  clear: right;
+}
+
+/* Quill Editor Standard Alignment Styles (Legacy/Fallback) */
+.blog-content .ql-align-center {
+  text-align: center;
+}
+
+.blog-content .ql-align-left {
+  text-align: left;
+}
+
+.blog-content .ql-align-right {
+  text-align: right;
+}
+
+.blog-content .ql-align-justify {
+  text-align: justify;
+}
+
+/* Quill Standard Image Alignment */
+.blog-content p img {
+  display: inline-block;
+  margin: 1rem 0;
+}
+
+.blog-content .ql-align-center img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.blog-content .ql-align-left img {
+  float: left;
+  margin-right: 1.5rem;
+  margin-bottom: 1rem;
+  max-width: 50%;
+}
+
+.blog-content .ql-align-right img {
+  float: right;
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+  max-width: 50%;
+}
+
+/* Clearfix */
+.blog-content::after {
+  content: "";
+  display: table;
+  clear: both;
 }
 
 .blog-content pre {

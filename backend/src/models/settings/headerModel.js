@@ -8,6 +8,7 @@ const defaultHeaderSettings = {
       { id: 'services', label: 'Dịch Vụ', link: '#services', enabled: true },
       { id: 'portfolio', label: 'Dự Án', link: '#portfolio', enabled: true },
       { id: 'team', label: 'Đội Ngũ', link: '#team', enabled: true },
+      { id: 'blog', label: 'Tin Tức', link: '/blog', enabled: true },
     ]
   },
   cta: {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Drawer } from 'antd';
+import { useRouter } from 'next/router';
 import type { MenuItem } from '../../types/header';
 
 interface MobileMenuProps {
@@ -17,8 +18,20 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
   activeSection,
   settings,
 }) => {
+  const router = useRouter();
   const activeColor = settings?.text?.activeColor ?? '#faab47';
   const defaultTextColor = settings?.mobile?.textColor ?? '#111827';
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, link: string) => {
+    // If link starts with # and we're on blog page, navigate to home first
+    if (link.startsWith('#') && router.pathname.startsWith('/blog')) {
+      e.preventDefault();
+      router.push(`/${link}`);
+      onClose();
+    } else {
+      onClose();
+    }
+  };
 
   return (
     <Drawer
@@ -41,7 +54,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
                 color: activeSection === link.id ? activeColor : defaultTextColor,
               }}
               className="text-lg font-medium block transition-all duration-300 no-underline hover:opacity-80"
-              onClick={onClose}
+              onClick={(e) => handleNavClick(e, link.link || '#')}
             >
               {link.label}
             </a>
@@ -54,7 +67,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
               color: activeSection === 'contact' ? activeColor : defaultTextColor,
             }}
             className="text-lg font-medium block transition-all duration-300 no-underline hover:opacity-80"
-            onClick={onClose}
+            onClick={(e) => handleNavClick(e, settings?.cta?.link ?? '#contact')}
           >
             {settings?.cta?.label ?? 'Liên Hệ'}
           </a>

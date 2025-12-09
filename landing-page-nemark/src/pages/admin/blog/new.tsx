@@ -7,6 +7,7 @@ import { getBlogPostById, createBlogPost, updateBlogPost, getBlogCategories, get
 import { uploadImage } from '@/services/uploadApi';
 import dynamic from 'next/dynamic';
 import type { BlogPost, BlogCategory, BlogTag } from '@/types/blog';
+import { slugify } from '@/utils/stringUtils';
 
 const RichTextEditor = dynamic(() => import('@/components/admin/RichTextEditor'), { ssr: false });
 import dayjs from 'dayjs';
@@ -128,10 +129,7 @@ const BlogPostEditor = () => {
             >
               <Input onChange={(e) => {
                 if (!isEditing) {
-                    const slug = e.target.value.toLowerCase()
-                        .replace(/[^a-z0-9]+/g, '-')
-                        .replace(/(^-|-$)+/g, '');
-                    form.setFieldValue('slug', slug);
+                    form.setFieldValue('slug', slugify(e.target.value));
                 }
               }} />
             </Form.Item>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/router';
 import { MenuOutlined, SearchOutlined } from '@ant-design/icons';
 import { useHeaderSettings } from '../hooks/api';
 import { useActiveSection } from '../hooks/useActiveSection';
@@ -11,6 +12,7 @@ import MobileMenu from './header/MobileMenu';
 import type { MenuItem } from '../types/header';
 
 const Header: React.FC = () => {
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -19,6 +21,9 @@ const Header: React.FC = () => {
   
   const sectionIds = ['hero', 'about', 'services', 'portfolio', 'team', 'contact'];
   const activeSection = useActiveSection(sectionIds);
+
+  // Determine active section including blog route
+  const currentActiveSection = router.pathname.startsWith('/blog') ? 'blog' : activeSection;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -52,6 +57,7 @@ const Header: React.FC = () => {
     { id: 'services', label: 'Dịch Vụ', link: '#services', enabled: true },
     { id: 'portfolio', label: 'Dự Án', link: '#portfolio', enabled: true },
     { id: 'team', label: 'Đội Ngũ', link: '#team', enabled: true },
+    { id: 'blog', label: 'Tin Tức', link: '/blog', enabled: true },
   ];
 
   const navLinks = menuItems.filter((i) => i.enabled !== false);
@@ -62,11 +68,12 @@ const Header: React.FC = () => {
       : settings?.logo?.url ?? '/favicon.ico';
 
   return (
-    <header
-      className={`fixed top-0 left-0 w-full z-[999] transition-all duration-500 ${
-        scrolled ? 'stuck' : ''
-      }`}
-    >
+    <>
+      <header
+        className={`fixed top-0 left-0 w-full z-[999] transition-all duration-500 ${
+          scrolled ? 'stuck' : ''
+        }`}
+      >
       <div className="relative">
         <TopBar />
 
@@ -132,7 +139,7 @@ const Header: React.FC = () => {
               {/* Desktop Navigation */}
               <NavMenu
                 items={navLinks}
-                activeSection={activeSection}
+                activeSection={currentActiveSection}
                 hovered={hovered}
                 setHovered={setHovered}
                 settings={settings}
@@ -166,7 +173,7 @@ const Header: React.FC = () => {
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         items={navLinks}
-        activeSection={activeSection}
+        activeSection={currentActiveSection}
         settings={settings}
       />
 
@@ -181,7 +188,12 @@ const Header: React.FC = () => {
           box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
       `}</style>
-    </header>
+      {/* Fixed Blog button (global) */}
+      <Link href="/blog" className="fixed z-[1100] bottom-6 right-6 bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg hover:bg-blue-700 flex items-center gap-2">
+        Blog
+      </Link>
+      </header>
+    </>
   );
 };
 
